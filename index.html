@@ -1,0 +1,234 @@
+<!doctype html>
+<!-- Energiedagboek - Copyright (c) 2026 Christof Van de Putte. Alle rechten voorbehouden. Zie LICENSE. -->
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Energiedagboek</title>
+  <meta name="author" content="Christof Van de Putte">
+  <meta name="copyright" content="Copyright (c) 2026 Christof Van de Putte. Alle rechten voorbehouden.">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Energie">
+  <meta name="theme-color" content="#1d3a26">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="titel">Vandaag</h1>
+  </header>
+
+  <main>
+    <!-- ============ DAG ============ -->
+    <section id="view-dag" class="view actief">
+      <div class="datumnav">
+        <button class="ronde" id="vorige" aria-label="Vorige dag">‹</button>
+        <label class="datumlabel">
+          <span id="datumtekst"></span>
+          <input type="date" id="datumkiezer" aria-label="Kies datum">
+        </label>
+        <button class="ronde" id="volgende" aria-label="Volgende dag">›</button>
+      </div>
+      <button class="link" id="naarvandaag" hidden>Terug naar vandaag</button>
+
+      <div class="kaart teller" id="tellerkaart" aria-live="polite"></div>
+
+      <div class="kaart" id="slaapkaart">
+        <div class="kop">
+          <div><h2 style="margin:0">Slaap afgelopen nacht</h2><span class="klein">0 = heel slecht · 10 = uitstekend</span></div>
+          <span class="waarde leeg" id="slaapwaarde">niet ingevuld</span>
+        </div>
+        <div class="slaaprij" role="group" aria-label="Slaapscore"><button type="button" data-slaap="0">0</button><button type="button" data-slaap="1">1</button><button type="button" data-slaap="2">2</button><button type="button" data-slaap="3">3</button><button type="button" data-slaap="4">4</button><button type="button" data-slaap="5">5</button><button type="button" data-slaap="6">6</button><button type="button" data-slaap="7">7</button><button type="button" data-slaap="8">8</button><button type="button" data-slaap="9">9</button><button type="button" data-slaap="10">10</button></div>
+        <button type="button" class="wis" id="slaapwis" hidden>Slaapscore wissen</button>
+      </div>
+
+      <div id="dagdelen"></div>
+
+      <div class="kaart">
+        <div class="kaartkop">
+          <h2>Notities</h2>
+          <span class="status" id="opgeslagen"></span>
+        </div>
+        <textarea id="notitie" rows="7" placeholder="Hoe was je dag? Wat deed je, wat at je, hoe sliep je, wat viel op…"></textarea>
+      </div>
+
+      <div class="kaart" id="medkaart">
+        <h2>Medicatie indien nodig</h2>
+        <div id="medlijst"></div>
+        <div id="medformulier"></div>
+      </div>
+
+      <div class="kaart" id="werkkaart">
+        <div class="kop">
+          <div><h2 style="margin:0">Werk</h2><span class="klein">uren gewerkt (per half uur)</span></div>
+          <span class="waarde leeg" id="werkwaarde">niet ingevuld</span>
+        </div>
+        <div class="alcrij werkrij">
+          <button type="button" data-werk="0">Vrij</button>
+          <button type="button" data-werk="4">4 u</button>
+          <button type="button" data-werk="8">8 u</button>
+          <button type="button" class="rondje" id="werkmin" aria-label="Half uur minder">−</button>
+          <button type="button" class="rondje" id="werkplus" aria-label="Half uur meer">+</button>
+        </div>
+        <button type="button" class="wis" id="werkwis" hidden>Werkuren wissen</button>
+      </div>
+
+      <div class="kaart" id="alcoholkaart">
+        <div class="kop">
+          <div><h2 style="margin:0">Alcohol</h2><span class="klein">eenheden (standaardglazen)</span></div>
+          <span class="waarde leeg" id="alcwaarde">niet ingevuld</span>
+        </div>
+        <div class="alcrij">
+          <button type="button" id="alcgeen">Geen</button>
+          <button type="button" class="rondje" id="alcmin" aria-label="Eén eenheid minder">−</button>
+          <button type="button" class="rondje" id="alcplus" aria-label="Eén eenheid meer">+</button>
+          <button type="button" class="wis" id="alcwis" hidden>Wissen</button>
+        </div>
+      </div>
+
+      <div class="kaart">
+        <h2>Laatste 14 dagen</h2>
+        <div id="minioverzicht" class="mini"></div>
+        <p class="klein">Tik op een dag om hem te openen. Elke dag toont VM / NM / AV van boven naar onder. Een stip betekent: medicatie genomen.</p>
+      </div>
+    </section>
+
+    <!-- ============ STATISTIEK ============ -->
+    <section id="view-stats" class="view">
+      <div class="periodekeuze" data-voor="stats"></div>
+      <div id="statsinhoud"></div>
+    </section>
+
+    <!-- ============ AI ============ -->
+    <section id="view-ai" class="view">
+      <div class="periodekeuze" data-voor="ai"></div>
+      <div class="kaart">
+        <h2>Analyse met Claude</h2>
+        <p class="klein">De app maakt een tekst met je gegevens en een analysevraag. Kopieer die en plak hem in de Claude-app. Je gegevens verlaten je iPhone pas als jij ze zelf plakt.</p>
+        <label class="vink"><input type="checkbox" id="ai-notities" checked> Notities meesturen</label>
+        <label class="vink"><input type="checkbox" id="ai-medicatie" checked> Medicatie, dosiswijzigingen en alcohol meesturen</label>
+        <label class="vink"><input type="checkbox" id="ai-kennis" checked> Farmacologische achtergrondkennis (met bronnen) meesturen</label>
+        <label class="veld">Eigen vraag of focus (optioneel)
+          <textarea id="ai-focus" rows="3" placeholder="Bv. Heeft sporten invloed op mijn avondenergie?"></textarea>
+        </label>
+        <div class="knoppen">
+          <button class="primair" id="ai-kopieer">Kopieer tekst</button>
+          <a class="knop" id="ai-open" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>
+        </div>
+        <p class="status" id="ai-status"></p>
+        <details>
+          <summary>Bekijk de tekst die gekopieerd wordt</summary>
+          <pre id="ai-voorbeeld"></pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ INSTELLINGEN ============ -->
+    <section id="view-meer" class="view">
+      <div class="kaart" id="backupkaart">
+        <h2>Gegevenspakket</h2>
+        <p class="klein">Je gegevens staan alleen op dit toestel en worden nergens naartoe gestuurd. Met een gegevenspakket neem je ze zelf mee: maak een pakket, bewaar het (bv. in Bestanden, iCloud Drive of op een USB-stick) en voer het in op eender welk toestel waarop je de app opent. Een pakket is ook je backup.</p>
+        <div class="knoppen">
+          <button class="primair" id="exporteer">Gegevenspakket maken</button>
+          <label class="knop">Gegevenspakket invoeren<input type="file" id="importeer" accept=".json,application/json" hidden></label>
+        </div>
+        <p class="klein">Bij het invoeren wordt het pakket samengevoegd met wat er al op het toestel staat: niets wordt gewist.</p>
+        <p class="status" id="backupstatus"></p>
+        <p class="klein" id="laatstebackup"></p>
+      </div>
+
+      <div class="kaart" id="synckaart">
+        <h2>Synchroniseren via iCloud Drive</h2>
+        <p class="klein" style="margin-top:0">Hou je iPhone en iPad gelijk met één sync-bestand in iCloud Drive. Doe altijd beide stappen, op elk toestel, in deze volgorde. Er wordt niets overschreven: de gegevens van beide toestellen worden samengevoegd.</p>
+        <div class="knoppen">
+          <label class="knop primair-link">1. Sync-bestand openen<input type="file" id="syncin" accept=".json,application/json" multiple hidden></label>
+          <button class="primair" id="syncuit">2. Sync-bestand bewaren</button>
+        </div>
+        <p class="status" id="syncstatus"></p>
+        <p class="klein" id="laatstesync"></p>
+      </div>
+
+      <div class="kaart" id="notimportkaart">
+        <h2>Notities importeren uit Excel</h2>
+        <p class="klein" style="margin-top:0">Kies een Excel-bestand (.xlsx, .xls) of CSV met één rij per dag: een kolom met de datum en een kolom met de notitie. Het bestand wordt alleen op dit toestel gelezen en nergens naartoe gestuurd. Je ziet eerst een voorbeeld.</p>
+        <div class="knoppen"><label class="knop">Excel-bestand kiezen<input type="file" id="notimport" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden></label></div>
+        <p class="status" id="notimportstatus"></p>
+        <div id="notimportvoorbeeld"></div>
+      </div>
+
+      <div class="kaart" id="schemakaart"></div>
+
+      <div class="kaart" id="medinstellingen"></div>
+
+      <div class="kaart" id="kenniskaart"></div>
+
+      <div class="kaart" id="weergavekaart">
+        <h2>Weergave</h2>
+        <label class="vink"><input type="checkbox" id="bg-blad"> Bladerachtergrond</label>
+      </div>
+
+      <div class="kaart">
+        <h2>Kleurenschaal</h2>
+        <div id="legende" class="legende"></div>
+      </div>
+
+      <div class="kaart" id="demokaart">
+        <h2>Uitproberen</h2>
+        <p class="klein">Vul de app met 60 dagen nepgegevens om de statistieken en grafieken te testen. Je eigen gegevens blijven bewaard en de nepgegevens kun je achteraf weer wissen.</p>
+        <div class="knoppen">
+          <button id="demo">Voorbeelddata laden</button>
+          <button id="demoweg">Voorbeelddata wissen</button>
+        </div>
+      </div>
+
+      <div class="kaart gevaar" id="wiskaart">
+        <h2>Alles wissen</h2>
+        <p class="klein">Verwijdert al je scores en notities van dit toestel.</p>
+        <button class="rood" id="wisalles">Alles wissen</button>
+        <div id="wisbevestig"></div>
+      </div>
+
+      <div class="kaart" id="overkaart">
+        <h2>Over deze app</h2>
+        <p class="klein" style="margin-top:0" id="copyright"></p>
+        <details>
+          <summary>Gebruiksvoorwaarden</summary>
+          <div class="voorwaarden">
+            <p><b>Eigendom.</b> Energiedagboek (code, ontwerp, teksten en kennisfiches) is beschermd door het auteursrecht. Alle rechten voorbehouden.</p>
+            <p><b>Gebruik.</b> Je mag deze online app gebruiken voor persoonlijk, niet-commercieel gebruik. Kopiëren, wijzigen, verspreiden, verkopen of een eigen versie maken mag niet zonder schriftelijke toestemming van de rechthebbende.</p>
+            <p><b>Geen medisch hulpmiddel.</b> De app helpt je gegevens bij te houden en te bespreken. Ze geeft geen medisch advies, geen diagnose en geen behandeling. Kennisfiches, statistieken, voorgestelde vragen en AI-analyses zijn informatief en vervangen nooit het oordeel van je arts. Wijzig je medicatie alleen in overleg met je arts.</p>
+            <p><b>Je gegevens.</b> Je gegevens blijven op je eigen toestel. Jij bent verantwoordelijk voor het maken van back-ups en voor wat je deelt.</p>
+            <p><b>Geen garantie.</b> De app wordt aangeboden zoals ze is. Voor zover wettelijk toegestaan is de rechthebbende niet aansprakelijk voor schade door het gebruik ervan, ook niet voor verlies van gegevens.</p>
+            <p><b>Recht.</b> Belgisch recht is van toepassing. Onderdelen van derden (jsPDF, html2canvas, SheetJS) vallen onder hun eigen open-sourcelicentie (MIT of Apache 2.0).</p>
+          </div>
+        </details>
+      </div>
+
+      <p class="klein midden" id="versie"></p>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="dag" class="actief"><span class="ico">●</span>Dag</button>
+    <button data-view="stats"><span class="ico">▤</span>Statistiek</button>
+    <button data-view="ai"><span class="ico">✦</span>AI</button>
+    <button data-view="meer"><span class="ico">⋯</span>Meer</button>
+  </nav>
+
+  <div id="rapport"></div>
+
+  <div id="tooltip" role="status" hidden></div>
+  <div id="dagdetail" hidden></div>
+
+  <script src="vendor/jspdf-2.5.1.umd.min.js" defer></script>
+  <script src="vendor/html2canvas-1.4.1.min.js" defer></script>
+  <script src="kennis.js"></script>
+  <script src="interpretatie.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

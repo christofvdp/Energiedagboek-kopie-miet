@@ -1,0 +1,27 @@
+Energiedagboek
+Copyright (c) 2026 Christof Van de Putte. Alle rechten voorbehouden.
+Zie LICENSE voor de licentievoorwaarden van de Software.
+
+----------------------------------------------------------------------
+Onderdelen van derden / Third-party components
+----------------------------------------------------------------------
+De volgende onderdelen zijn NIET van de Rechthebbende en vallen onder hun
+eigen licentie (MIT of Apache 2.0). De volledige licentieteksten staan in vendor/LICENSES.txt.
+
+- jsPDF 2.5.1 (vendor/jspdf-2.5.1.umd.min.js)
+  (c) 2010-2021 James Hall, (c) 2015-2021 yWorks GmbH. MIT-licentie.
+- html2canvas 1.4.1 (vendor/html2canvas-1.4.1.min.js)
+  (c) 2012 Niklas von Hertzen. MIT-licentie.
+- SheetJS xlsx 0.18.5 (vendor/xlsx-0.18.5.full.min.js)
+  (c) SheetJS LLC. Apache License 2.0.
+
+----------------------------------------------------------------------
+Wetenschappelijke bronnen in de kennisfiches
+----------------------------------------------------------------------
+De kennisfiches (kennis.js) bevatten samenvattingen in eigen woorden en korte
+letterlijke citaten uit wetenschappelijke publicaties, telkens met volledige
+bronvermelding (auteurs, jaar, titel, tijdschrift, DOI). De citaten worden
+gebruikt ter verantwoording en validatie van de samenvattingen. Het
+auteursrecht op die publicaties en citaten blijft bij de respectieve auteurs
+en uitgevers. De selectie, ordening en samenvatting zijn van de Rechthebbende.
+
