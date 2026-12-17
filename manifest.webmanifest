@@ -1,6 +1,6 @@
 {
-  "name": "Energiedagboek",
-  "short_name": "Energie",
+  "name": "Energiedagboek Miet",
+  "short_name": "Energie Miet",
   "lang": "nl",
   "id": "./?app=miet",
   "start_url": "./",

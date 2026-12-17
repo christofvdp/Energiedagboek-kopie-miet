@@ -6,6 +6,7 @@
 
 const VERSIE = '1.0.0';
 const RECHTHEBBENDE = 'Christof Van de Putte';
+const APP_ID = 'miet'; // merkt gegevenspakketten en sync-bestanden van deze kopie, zodat ze niet verward worden met die van het andere Energiedagboek
 const OPSLAG_SLEUTEL = 'energiedagboek-miet.v1'; // eigen sleutel: los van het andere Energiedagboek op hetzelfde adres (christofvdp.github.io)
 
 const DELEN = [
@@ -1138,12 +1139,12 @@ function tekenMeer() {
 document.getElementById('exporteer').addEventListener('click', async () => {
   slaNotitieNuOp();
   const naam = `energiedagboek-miet-gegevenspakket-${vandaag()}.json`;
-  const inhoud = JSON.stringify({ ...data, geexporteerd: new Date().toISOString() }, null, 2);
+  const inhoud = JSON.stringify({ ...data, app: APP_ID, geexporteerd: new Date().toISOString() }, null, 2);
   const bestand = new File([inhoud], naam, { type: 'application/json' });
   const st = document.getElementById('backupstatus');
   try {
     if (navigator.canShare && navigator.canShare({ files: [bestand] })) {
-      await navigator.share({ files: [bestand], title: 'Energiedagboek gegevenspakket' });
+      await navigator.share({ files: [bestand], title: 'Energiedagboek Miet gegevenspakket' });
     } else {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(bestand); a.download = naam; a.click();
@@ -1179,6 +1180,13 @@ function voegDagSamen(bestaand, nieuw) {
   return uit;
 }
 
+// Weigert bestanden van een ander Energiedagboek; vraagt bevestiging bij oudere bestanden zonder kenmerk.
+function controleerHerkomst(d, naam) {
+  if (d.app && d.app !== APP_ID) throw new Error(`"${naam}" komt uit een ander Energiedagboek en wordt niet ingevoerd.`);
+  if (!d.app && !confirm(`"${naam}" heeft geen kenmerk van het Energiedagboek van Miet. Het kan uit een ander Energiedagboek komen.\n\nOK = toch invoeren\nAnnuleren = niets doen`)) return false;
+  return true;
+}
+
 document.getElementById('importeer').addEventListener('change', async (ev) => {
   const f = ev.target.files[0];
   ev.target.value = '';
@@ -1188,6 +1196,7 @@ document.getElementById('importeer').addEventListener('change', async (ev) => {
     const d = JSON.parse(await f.text());
     if (d && (d.soort === 'deel' || d.soort === 'deel-v')) throw new Error('Dit is een deelbestand uit een oudere versie. Delen met anderen kan niet meer; voer een gegevenspakket in dat je met "Gegevenspakket maken" hebt gemaakt.');
     if (!d || typeof d.dagen !== 'object') throw new Error('Dit is geen geldig gegevenspakket.');
+    if (!controleerHerkomst(d, f.name)) return;
     const n = Object.keys(d.dagen).length;
     const ns = ((d.instellingen || {}).schema || []).length;
     const keuze = confirm(`Gegevenspakket met ${n} dagen${ns ? ` en ${ns} medicatiewijzigingen` : ''} gevonden.\n\nOK = samenvoegen met wat er nu staat. Scores uit het bestand vullen aan of vervangen, notities en medicatie worden toegevoegd. Niets wordt gewist.\nAnnuleren = niets doen.`);
@@ -1266,6 +1275,7 @@ document.getElementById('syncin').addEventListener('change', async (ev) => {
     for (const f of files) {
       const d = JSON.parse(await f.text());
       if (!d || typeof d.dagen !== 'object' || d.soort === 'deel' || d.soort === 'deel-v') throw new Error(`"${f.name}" is geen sync- of backupbestand.`);
+      if (!controleerHerkomst(d, f.name)) return;
       for (const s in d.dagen) {
         const voor = data.dagen[s];
         const na = voegSyncDagSamen(voor, d.dagen[s]);
@@ -1294,11 +1304,11 @@ document.getElementById('syncuit').addEventListener('click', async () => {
   // Wie het bestand al eens opende maar het nu (al een tijd) niet deed, krijgt eerst een waarschuwing.
   if (m.syncGelezen && Date.now() - new Date(m.syncGelezen).getTime() > 30 * 60 * 1000
     && !confirm('Je hebt stap 1 (sync-bestand openen) niet net gedaan. Als het andere toestel intussen iets bewaarde, ontbreekt dat in het nieuwe bestand (het blijft wel op dat toestel staan).\n\nOK = toch bewaren\nAnnuleren = eerst stap 1 doen')) return;
-  const inhoud = JSON.stringify({ ...data, soort: 'sync', geexporteerd: new Date().toISOString() });
+  const inhoud = JSON.stringify({ ...data, app: APP_ID, soort: 'sync', geexporteerd: new Date().toISOString() });
   const bestand = new File([inhoud], SYNC_NAAM, { type: 'application/json' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [bestand] })) {
-      await navigator.share({ files: [bestand], title: 'Energiedagboek sync' });
+      await navigator.share({ files: [bestand], title: 'Energiedagboek Miet sync' });
     } else {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(bestand); a.download = SYNC_NAAM; a.click();
@@ -2802,8 +2812,7 @@ zetAchtergrond();
 
 tekenDag();
 setTimeout(vierMijlpaal, 400);
-// Delen met anderen is uit de app gehaald: eventueel nog bewaarde gedeelde dagboeken en oude deellinks opruimen
-try { ['energiedagboek.gedeeld', 'energiedagboek.leesmodus'].forEach((k) => localStorage.removeItem(k)); sessionStorage.removeItem('energiedagboek.deelwacht'); } catch {}
+// Oude deellinks opruimen. De opslag van het andere Energiedagboek op hetzelfde adres blijft onaangeroerd.
 const ruimDeellinkOp = () => { if (location.hash.startsWith('#deel=')) history.replaceState(null, '', location.pathname + location.search); };
 ruimDeellinkOp();
 window.addEventListener('hashchange', ruimDeellinkOp);
